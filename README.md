@@ -10,7 +10,13 @@
 python3 -m http.server 8000
 ```
 
-然后打开 <http://localhost:8000/output/nadia_character/index.html>。公共展示页包括角色档案、玩法规格、技能表现和 24 张可翻面的明信片；页面中的图片与 20 条中文语音均来自本地 `output/nadia_character/assets/`。
+然后打开 <http://localhost:8000/output/nadia_character/index.html>。公共展示页包括角色档案、文字档案、玩法规格、技能表现和 24 张可翻面的明信片。图片与 20 条中文语音均来自本地 `output/nadia_character/assets/`。
+
+## 读故事
+
+从[《第三条曲线》](docs/nadia_character_player_edition.md#故事第三条曲线)读起。「双衡之章」第一幕之后，接着读绘图员的手记[《就这几步路》](docs/nadia_story_courtyard.md)。那年冬天，他和娜蒂娅一人牵着量绳的一头，想量量自家台阶到院门口有多远。
+
+启动本地服务后可直接打开[手记阅读页](http://localhost:8000/output/nadia_character/character-notes.html#courtyard)。修改上述 Markdown 后，运行 `python3 output/nadia_character/print/build_character_notes.py` 同步文字档案和展示目录中的两份原文。更新分享 ZIP 时，请一并收录这两份原文。
 
 ## 目录说明
 

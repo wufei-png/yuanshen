@@ -1,4 +1,4 @@
-"""Build the offline character-notes reading page from the player-edition Markdown.
+"""Build the offline character archive and its companion story from Markdown.
 
 Runs from the repository root without third-party dependencies:
 
@@ -8,8 +8,7 @@ Outputs:
 
 - ``output/nadia_character/character-notes.html`` (styled reading page, links
   rewritten to in-package pages)
-- ``output/nadia_character/docs/nadia_character_player_edition.md`` (packaged
-  copy of the source document, links rewritten to in-package pages)
+- ``output/nadia_character/docs/`` (both Markdown texts, with in-package links)
 """
 
 from __future__ import annotations
@@ -21,11 +20,14 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PACKAGE_DIR = REPO_ROOT / "output" / "nadia_character"
 SOURCE_DOC = REPO_ROOT / "docs" / "nadia_character_player_edition.md"
-PACKAGED_DOC = PACKAGE_DIR / "docs" / "nadia_character_player_edition.md"
+STORY_DOC = REPO_ROOT / "docs" / "nadia_story_courtyard.md"
+PACKAGED_DOC = PACKAGE_DIR / "docs" / SOURCE_DOC.name
+PACKAGED_STORY = PACKAGE_DIR / "docs" / STORY_DOC.name
 NOTES_PAGE = PACKAGE_DIR / "character-notes.html"
 
 #: Link rewrites for the reading page (sibling files at package root).
 PAGE_REWRITES = (
+    (f"]({STORY_DOC.name})", "](#courtyard)"),
     (r"[nadia_gameplay_system.md](nadia_gameplay_system.md)", "[完整玩法规格](gameplay.html)"),
     (r"[nadia_voice_script.md](nadia_voice_script.md)", "[语音台词与文件名](index.html#voice)"),
 )
@@ -162,7 +164,25 @@ def convert_blocks(markdown: str) -> str:
     return "\n".join(out)
 
 
-def build_notes_page(markdown: str) -> str:
+def render_story(story: str) -> str:
+    """Keep the narrator and chapter title separate from Nadia's final entry."""
+    heading, byline, body = story.split("\n\n", 2)
+    if not heading.startswith("# ") or not (byline.startswith("*") and byline.endswith("*")):
+        raise ValueError(f"Expected a title and italic byline in {STORY_DOC.name}")
+    return f"""      <article class="shell manuscript" id="courtyard" aria-labelledby="courtyard-title">
+        <header>
+          <p>{render_inline(byline[1:-1])}</p>
+          <h2 id="courtyard-title">{render_inline(heading[2:])}</h2>
+        </header>
+{convert_blocks(body)}
+        <div class="manuscript-links">
+          <a href="index.html#story">回到角色故事</a>
+          <a href="docs/{STORY_DOC.name}">手记原文 Markdown</a>
+        </div>
+      </article>"""
+
+
+def build_notes_page(markdown: str, story: str) -> str:
     """Wrap converted blocks in the shared theme shell."""
     body = convert_blocks(markdown)
     return f"""<!doctype html>
@@ -175,13 +195,13 @@ def build_notes_page(markdown: str) -> str:
   <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="%23071426"/><circle cx="12" cy="12" r="9" fill="none" stroke="%239be8ff" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="%239be8ff" stroke-width="1.2"/><circle cx="12" cy="12" r="1.7" fill="%23e6c77c"/></svg>'>
   <meta property="og:type" content="website">
   <meta property="og:title" content="娜蒂娅｜两衡之间 · 文字档案">
-  <meta property="og:description" content="娜蒂娅「两衡之间」纯文字版角色档案：视觉标准与完整故事「第三条曲线」。">
+  <meta property="og:description" content="阅读娜蒂娅的故事「第三条曲线」与「双衡之章」第一幕之后的绘图员手记。">
   <meta property="og:image" content="assets/nadia_splash_v4_canonical_refined.png">
   <title>娜蒂娅｜两衡之间 · 文字档案</title>
   <link rel="stylesheet" href="theme.css">
   <script src="ui.js" defer></script>
 </head>
-<body>
+<body class="notes-page">
   <div class="ambient" aria-hidden="true">
     <div class="ambient-glow ambient-glow--one"></div>
     <div class="ambient-glow ambient-glow--two"></div>
@@ -202,7 +222,7 @@ def build_notes_page(markdown: str) -> str:
         <a href="postcards.html">收藏卡</a>
         <a href="character-notes.html" aria-current="page">文字档案</a>
         <span class="nav-sep" aria-hidden="true"></span>
-        <a href="docs/nadia_character_player_edition.md">原文 Markdown</a>
+        <a href="docs/nadia_character_player_edition.md">档案原文</a>
       </nav>
     </div>
   </header>
@@ -212,6 +232,7 @@ def build_notes_page(markdown: str) -> str:
       <div class="shell notes-shell">
 {body}
       </div>
+{render_story(story)}
     </section>
   </main>
 
@@ -238,12 +259,16 @@ def rewrite_links(markdown: str, rewrites: tuple[tuple[str, str], ...]) -> str:
 
 def main() -> None:
     source = SOURCE_DOC.read_text(encoding="utf-8")
+    story = STORY_DOC.read_text(encoding="utf-8")
+    page = build_notes_page(rewrite_links(source, PAGE_REWRITES), story)
 
     PACKAGED_DOC.parent.mkdir(parents=True, exist_ok=True)
     PACKAGED_DOC.write_text(rewrite_links(source, MD_REWRITES), encoding="utf-8")
-    NOTES_PAGE.write_text(build_notes_page(rewrite_links(source, PAGE_REWRITES)), encoding="utf-8")
+    PACKAGED_STORY.write_text(story, encoding="utf-8")
+    NOTES_PAGE.write_text(page, encoding="utf-8")
     print(f"wrote {NOTES_PAGE.relative_to(REPO_ROOT)}")
     print(f"wrote {PACKAGED_DOC.relative_to(REPO_ROOT)}")
+    print(f"wrote {PACKAGED_STORY.relative_to(REPO_ROOT)}")
 
 
 if __name__ == "__main__":

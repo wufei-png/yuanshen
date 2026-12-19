@@ -11,8 +11,8 @@
 - `index.html`「介绍影像」区：6 秒登场动作视频，以及一条 42 秒叙事短片（PV，含对白混音）。
 - `pdf/nadia_character_dossier.pdf`：20 页 A5 正式角色档案。
 - `pdf/nadia_postcard_collection_48p.pdf`：24 张收藏卡的正面、背面逐页排布，共 48 页。
-- `docs/nadia_character_player_edition.md`：同内容的 Markdown 原文，可用任意文本编辑器查看。
-- 双击 `character-notes.html`：视觉标准与完整故事的纯文字阅读页，离线渲染，与 Markdown 原文同源；角色档案、双猫、战斗、命座、语音与明信片在页首导航对应页面。
+- 双击 `character-notes.html` 阅读「第三条曲线」和「双衡之章」第一幕。档案末尾另附[绘图员的手记《就这几步路》](character-notes.html#courtyard)，也可以从角色页的「故事」或「零点不是答案」进入。
+- [角色档案原文](docs/nadia_character_player_edition.md)与[手记原文](docs/nadia_story_courtyard.md)为 Markdown 文件，可用文本编辑器打开。
 
 所有网页、图片、样式、音频与视频均为本地资源，解压后无需联网即可查看。请保留目录结构，不要单独移动 HTML 文件。
 
